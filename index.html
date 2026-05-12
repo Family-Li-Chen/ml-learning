@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机器学习入门学习平台</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-light: #818cf8;
+    --bg: #f8fafc;
+    --card-bg: #fff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: #fff; padding: 60px 20px; text-align: center;
+  }
+  header h1 { font-size: 2.5rem; margin-bottom: 12px; }
+  header p { font-size: 1.1rem; opacity: .8; max-width: 700px; margin:0 auto; }
+
+  nav {
+    position: sticky; top:0; z-index:100;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 0 20px;
+    display: flex; gap: 0; justify-content: center; flex-wrap: wrap;
+  }
+  nav a {
+    display: inline-block; padding: 14px 16px; color: var(--text-light);
+    text-decoration: none; font-size: .88rem; font-weight: 500;
+    border-bottom: 2px solid transparent; transition: all .2s;
+  }
+  nav a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+  .section { margin-bottom: 60px; }
+  .section-title {
+    font-size: 1.75rem; margin-bottom: 8px; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon { font-size: 1.5rem; }
+  .section-desc { color: var(--text-light); margin-bottom: 24px; font-size: .95rem; }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; box-shadow: var(--shadow);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+  .card p { font-size: .88rem; color: var(--text-light); margin-bottom: 16px; }
+  .card .tag {
+    display: inline-block; background: #eef2ff; color: var(--primary);
+    padding: 3px 10px; border-radius: 20px; font-size: .78rem; font-weight: 500;
+    margin-right: 6px; margin-bottom: 6px;
+  }
+
+  .video-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .video-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 8px; font-size: .85rem;
+    font-weight: 500; text-decoration: none; transition: all .2s;
+  }
+  .video-link.bilibili { background: #fce4ec; color: #e91e63; }
+  .video-link.bilibili:hover { background: #f8bbd0; }
+  .video-link.youtube { background: #ffebee; color: #d32f2f; }
+  .video-link.youtube:hover { background: #ffcdd2; }
+  .video-link.coursera { background: #e8f5e9; color: #2e7d32; }
+  .video-link.coursera:hover { background: #c8e6c9; }
+  .video-link.stanford { background: #e3f2fd; color: #1565c0; }
+  .video-link.stanford:hover { background: #bbdefb; }
+  .video-link.practice { background: #e8f5e9; color: #2e7d32; }
+  .video-link.practice:hover { background: #c8e6c9; }
+  .video-link.paper { background: #fff3e0; color: #e65100; }
+  .video-link.paper:hover { background: #ffe0b2; }
+
+  /* Timeline */
+  .track { margin-bottom: 50px; }
+  .track-header { margin-bottom: 20px; }
+  .track-header h2 { font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px;
+    width: 3px; background: var(--border); border-radius: 2px;
+  }
+  .timeline-item {
+    position: relative; margin-bottom: 24px; padding-left: 20px;
+  }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -20px; top: 8px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--primary); border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--primary-light);
+  }
+  .timeline-item.completed::before { background: #22c55e; box-shadow: 0 0 0 2px #86efac; }
+  .timeline-item h4 { font-size: 1rem; margin-bottom: 4px; }
+  .timeline-item p { font-size: .85rem; color: var(--text-light); }
+
+  /* Sub-section */
+  .sub-section { margin-bottom: 40px; }
+  .sub-section h3 {
+    font-size: 1.25rem; margin-bottom: 8px; color: var(--text);
+    padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  .sub-section .sub-desc { color: var(--text-light); margin-bottom: 20px; font-size: .9rem; }
+
+  footer {
+    text-align: center; padding: 30px 20px;
+    border-top: 1px solid var(--border); color: var(--text-light); font-size: .85rem;
+  }
+  footer a { color: var(--primary); text-decoration: none; }
+
+
+  /* Watermark */
+  body::after {
+    content: 'Created by DDnaozi';
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(0,0,0,.03);
+    pointer-events: none;
+    z-index: 9999;
+    white-space: nowrap;
+    font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.8rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    nav { gap: 0; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+    nav a { padding: 12px 14px; font-size: .82rem; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🤖 机器学习入门学习平台</h1>
+  <p>从 Python 零基础到机器学习实战，涵盖监督学习、无监督学习、深度学习等核心主题，搭配精选视频课程与经典文献，助你系统入门</p>
+</header>
+
+<nav>
+  <a href="#roadmap">学习路线</a>
+  <a href="#math">数学基础</a>
+  <a href="#python">Python入门</a>
+  <a href="#tools">工具框架</a>
+  <a href="#basics">基础入门</a>
+  <a href="#supervised">监督学习</a>
+  <a href="#unsupervised">无监督学习</a>
+  <a href="#deep">深度学习</a>
+  <a href="#practice">项目实战</a>
+  <a href="#literature">经典文献</a>
+  <a href="https://www.bilibili.com" target="_blank" rel="noopener" style="color:#e91e63;">Bilibili</a>
+  <a href="https://www.youtube.com" target="_blank" rel="noopener" style="color:#d32f2f;">YouTube</a>
+</nav>
+
+<div class="container">
+
+  <!-- ========== 学习路线 ========== -->
+  <section id="roadmap" class="section track">
+    <div class="track-header">
+      <h2><span class="icon">🗺️</span> 推荐学习路线</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item completed">
+        <h4>第一阶段：Python 编程基础</h4>
+        <p>Python 语法、数据结构、函数、面向对象 — 2~4 周</p>
+      </div>
+      <div class="timeline-item">
+        <h4>第二阶段：工具链与数学基础</h4>
+        <p>NumPy、Pandas、Matplotlib、Jupyter + 线性代数、概率论核心概念 — 3~4 周</p>
+      </div>
+      <div class="timeline-item">
+        <h4>第三阶段：经典机器学习算法</h4>
+        <p>线性回归、决策树、SVM、集成学习、聚类、降维 — 4~6 周</p>
+      </div>
+      <div class="timeline-item">
+        <h4>第四阶段：深度学习入门</h4>
+        <p>神经网络基础、CNN、RNN/LSTM、Transformer、PyTorch — 4~6 周</p>
+      </div>
+      <div class="timeline-item">
+        <h4>第五阶段：项目实战与文献阅读</h4>
+        <p>Kaggle 竞赛、真实数据集项目、经典论文研读、模型部署 — 持续学习</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 数学基础 ========== -->
+  <section id="math" class="section">
+    <h2 class="section-title"><span class="icon">📐</span> 数学基础</h2>
+    <p class="section-desc">掌握机器学习所需的数学核心知识，建立理论根基</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>线性代数</h3>
+        <span class="tag">矩阵</span><span class="tag">向量</span><span class="tag">特征值</span>
+        <p>矩阵运算、特征值与特征向量、SVD 分解——理解数据表示的核心</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1ib411t7YR" target="_blank" rel="noopener">B站 · 3Blue1Brown 线代本质</a>
+          <a class="video-link youtube" href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab" target="_blank" rel="noopener">YouTube · Essence of Linear Algebra</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>概率论与统计</h3>
+        <span class="tag">概率</span><span class="tag">贝叶斯</span><span class="tag">分布</span>
+        <p>条件概率、贝叶斯定理、常见分布、最大似然估计——机器学习的概率视角</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1ot411y7mU" target="_blank" rel="noopener">B站 · 宋浩概率论（140集）</a>
+          <a class="video-link youtube" href="https://www.youtube.com/watch?v=HZGCoVF3YvM" target="_blank" rel="noopener">YouTube · 3B1B Bayes Theorem</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>微积分</h3>
+        <span class="tag">导数</span><span class="tag">梯度</span><span class="tag">链式法则</span>
+        <p>导数、偏导数、链式法则、梯度下降的数学推导——理解优化算法的基础</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1qW411N7FU" target="_blank" rel="noopener">B站 · 3Blue1Brown 微积分本质</a>
+          <a class="video-link youtube" href="https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr" target="_blank" rel="noopener">YouTube · Essence of Calculus</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>信息论基础</h3>
+        <span class="tag">熵</span><span class="tag">KL散度</span><span class="tag">交叉熵</span>
+        <p>信息熵、交叉熵、KL 散度——深刻理解损失函数与模型评估</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV15V411W7VB" target="_blank" rel="noopener">B站 · 王木头 交叉熵详解</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Python 零基础入门 ========== -->
+  <section id="python" class="section">
+    <h2 class="section-title"><span class="icon">🐍</span> Python 零基础入门</h2>
+    <p class="section-desc">完全零编程基础？从这里开始！从 Python 语法到数据处理，为机器学习打下坚实的编程基础</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>Python 基础语法（零基础首选）</h3>
+        <span class="tag">零基础</span><span class="tag">语法</span><span class="tag">B站1455万播放</span>
+        <p>变量、数据类型、条件判断、循环、函数、面向对象编程——小甲鱼幽默风趣的讲解风格，B站最受欢迎的 Python 入门教程</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1xs411Q799" target="_blank" rel="noopener">B站 · 小甲鱼零基础学Python（96集）</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1wD4y1o7AS" target="_blank" rel="noopener">实战 · Python 编程练习</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Python 数据处理入门</h3>
+        <span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">实战</span>
+        <p>学习用 Python 读取 CSV/Excel、数据清洗、统计分析、可视化绘图——为后续特征工程做准备</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1hx411d7jb" target="_blank" rel="noopener">B站 · Python 数据分析三剑客</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1ztthzkEmA" target="_blank" rel="noopener">实战 · Pandas 数据处理练习</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Python 编程规范与调试</h3>
+        <span class="tag">PEP8</span><span class="tag">Debug</span><span class="tag">Git</span>
+        <p>代码风格规范、常见错误调试技巧、Git 版本控制基础——写出专业 Python 代码的必备技能</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1Xx4y1V7mZ" target="_blank" rel="noopener">B站 · Python 代码规范与调试</a>
+          <a class="video-link youtube" href="https://www.youtube.com/watch?v=HVsySz-h9r4" target="_blank" rel="noopener">YouTube · Git for Beginners</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Python 进阶：从语法到项目</h3>
+        <span class="tag">面向对象</span><span class="tag">文件操作</span><span class="tag">模块</span>
+        <p>类与对象、文件读写、异常处理、模块与包管理、虚拟环境——从写脚本到写项目的关键一步</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1qW4y1a7fU" target="_blank" rel="noopener">B站 · Python 进阶教程</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1hE411t7RN" target="_blank" rel="noopener">实战 · 小项目练手</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 工具框架 ========== -->
+  <section id="tools" class="section">
+    <h2 class="section-title"><span class="icon">🛠️</span> 工具与框架</h2>
+    <p class="section-desc">掌握机器学习工程师的核心工具链，从环境搭建到主流框架</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>Anaconda 与 Python 环境配置</h3>
+        <span class="tag">环境搭建</span><span class="tag">新手必备</span>
+        <p>Conda 环境管理、Python 版本切换、VS Code / PyCharm 集成开发环境配置</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1hx411d7jb" target="_blank" rel="noopener">B站 · Python 数据分析三剑客</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1KZ4y1k7Us" target="_blank" rel="noopener">实战 · Anaconda 安装配置</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>NumPy / Pandas / Matplotlib</h3>
+        <span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">Matplotlib</span>
+        <p>数据操作、矩阵运算、可视化的核心库，数据科学的基础三件套</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1hx411d7jb" target="_blank" rel="noopener">B站 · 数据分析三剑客</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1vJ41187hk" target="_blank" rel="noopener">实战 · Pandas 数据处理</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Scikit-learn</h3>
+        <span class="tag">ML框架</span><span class="tag">经典算法</span>
+        <p>统一的 API 接口，涵盖分类、回归、聚类、降维等全部经典算法</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1vJ41187hk" target="_blank" rel="noopener">B站 · 菜菜的 sklearn 教程</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1ztthzkEmA" target="_blank" rel="noopener">实战 · sklearn 算法实战</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>PyTorch</h3>
+        <span class="tag">深度学习</span><span class="tag">框架</span>
+        <p>主流深度学习框架，动态计算图、自动求导，工业界与学术界首选</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1hE411t7RN" target="_blank" rel="noopener">B站 · 小土堆 PyTorch 入门</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1Y7411d7Ys" target="_blank" rel="noopener">实战 · PyTorch 深度学习实践</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Jupyter Notebook</h3>
+        <span class="tag">工具</span><span class="tag">交互编程</span>
+        <p>交互式开发环境，支持代码、文档、可视化一体化，数据科学家标配</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1zXS4BvERT" target="_blank" rel="noopener">B站 · Jupyter 安装与使用</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1hx411d7jb" target="_blank" rel="noopener">实战 · Notebook 数据分析</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>VS Code / PyCharm IDE</h3>
+        <span class="tag">开发工具</span><span class="tag">效率</span>
+        <p>代码编辑、调试、Git 集成，提升开发效率的必备 IDE</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1LZ421M7zy" target="_blank" rel="noopener">B站 · Python + PyCharm 安装</a>
+          <a class="video-link youtube" href="https://www.youtube.com/watch?v=ZDoiMLqWz2E" target="_blank" rel="noopener">YouTube · VS Code Python Setup</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 基础入门 ========== -->
+  <section id="basics" class="section">
+    <h2 class="section-title"><span class="icon">📖</span> 基础入门</h2>
+    <p class="section-desc">从机器学习的基本概念开始，了解什么是 ML、AI 与深度学习的区别</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>什么是机器学习</h3>
+        <span class="tag">概念</span><span class="tag">入门</span>
+        <p>理解机器学习的定义、分类（监督/无监督/强化学习）和典型应用场景</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1Bq421A74G" target="_blank" rel="noopener">B站 · 吴恩达机器学习（142集）</a>
+          <a class="video-link youtube" href="https://www.youtube.com/watch?v=Gv9_4yMHFhI" target="_blank" rel="noopener">YouTube · ML Intro</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1ztthzkEmA" target="_blank" rel="noopener">实战 · 零基础 ML 算法入门</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>AI / ML / DL 的关系</h3>
+        <span class="tag">概念</span><span class="tag">知识图谱</span>
+        <p>理清人工智能、机器学习、深度学习三者的层级关系与发展脉络，一张图彻底搞懂</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1rs4y197gX" target="_blank" rel="noopener">B站 · 三分钟搞懂 AI/ML/DL</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV13DpwziEB1" target="_blank" rel="noopener">实战 · 从零入门机器学习系列</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>机器学习项目完整流程</h3>
+        <span class="tag">方法论</span><span class="tag">全流程</span>
+        <p>从数据采集、清洗、特征工程到模型训练、评估、部署的完整端到端流程</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1Zi8ZebELT" target="_blank" rel="noopener">B站 · ML 全套课程入门到实战</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1faS4YzE73" target="_blank" rel="noopener">实战 · 20套 ML 实战项目</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 监督学习 ========== -->
+  <section id="supervised" class="section">
+    <h2 class="section-title"><span class="icon">🎯</span> 监督学习</h2>
+    <p class="section-desc">给定带标签的训练数据，学习从输入到输出的映射关系</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>线性回归与逻辑回归</h3>
+        <span class="tag">回归</span><span class="tag">分类</span><span class="tag">基础</span>
+        <p>最基础的监督学习算法：梯度下降、损失函数、正则化（L1/L2）</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV169mPYuE5Q" target="_blank" rel="noopener">B站 · 线性回归+逻辑回归详解</a>
+          <a class="video-link stanford" href="https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU" target="_blank" rel="noopener">Stanford · CS229</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1czzGYVEm8" target="_blank" rel="noopener">实战 · 手写线性回归代码</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>决策树与随机森林</h3>
+        <span class="tag">树模型</span><span class="tag">集成学习</span><span class="tag">Bagging</span>
+        <p>信息增益、基尼系数、Bagging 策略、特征重要性分析——工业界最常用的模型之一</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV12awoeNE9T" target="_blank" rel="noopener">B站 · 决策树+随机森林实战</a>
+          <a class="video-link youtube" href="https://www.youtube.com/watch?v=J4Wdy0Wc_xQ" target="_blank" rel="noopener">YouTube · StatQuest 随机森林</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1WUv5eFE7c" target="_blank" rel="noopener">实战 · 树模型完整系列</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>支持向量机 (SVM)</h3>
+        <span class="tag">分类</span><span class="tag">核方法</span><span class="tag">经典</span>
+        <p>最大间隔分类器、核技巧（线性/多项式/RBF）、软间隔优化、对偶问题</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1fb421E7Q1" target="_blank" rel="noopener">B站 · SVM 原理推导+实验分析</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV14B62B5EpL" target="_blank" rel="noopener">实战 · SVM 鸢尾花分类</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>XGBoost 与 LightGBM</h3>
+        <span class="tag">Boosting</span><span class="tag">竞赛利器</span><span class="tag">工业级</span>
+        <p>梯度提升树原理、XGBoost/LightGBM/CatBoost 对比与实践——Kaggle 竞赛的王者算法</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1yq4y1z7jK" target="_blank" rel="noopener">B站 · XGBoost 详解</a>
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1U5411n7vH" target="_blank" rel="noopener">B站 · GBDT 原理</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1WUv5eFE7c" target="_blank" rel="noopener">实战 · 树模型+Boosting 全系列</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 无监督学习 ========== -->
+  <section id="unsupervised" class="section">
+    <h2 class="section-title"><span class="icon">🔍</span> 无监督学习</h2>
+    <p class="section-desc">从无标签数据中发现隐藏的模式、结构和规律</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>K-Means 聚类</h3>
+        <span class="tag">聚类</span><span class="tag">经典算法</span>
+        <p>肘部法则确定 K 值、K-Means++ 初始化优化、聚类效果评估指标</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1ei4y1V7hX" target="_blank" rel="noopener">B站 · 5分钟机器学习 K-Means</a>
+          <a class="video-link youtube" href="https://www.youtube.com/watch?v=4b5d3muPQmA" target="_blank" rel="noopener">YouTube · StatQuest K-Means</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1RS4y1Y71a" target="_blank" rel="noopener">实战 · KMeans+DBSCAN 代码实现</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>PCA 降维</h3>
+        <span class="tag">降维</span><span class="tag">特征提取</span>
+        <p>主成分分析的数学原理、方差解释率、高维数据可视化——最直观的方式告诉你什么是 PCA</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1E5411E71z" target="_blank" rel="noopener">B站 · PCA 原理与实战</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1czzGYVEm8" target="_blank" rel="noopener">实战 · PCA 降维可视化</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>DBSCAN 密度聚类</h3>
+        <span class="tag">聚类</span><span class="tag">密度聚类</span><span class="tag">噪声检测</span>
+        <p>基于密度的聚类方法，自动识别噪声点，可发现任意形状簇——解决 K-Means 的痛点</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1fCnAzGEca" target="_blank" rel="noopener">B站 · DBSCAN 密度聚类详解</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1Cf421v7Sy" target="_blank" rel="noopener">实战 · 十大聚类算法全系列</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 深度学习 ========== -->
+  <section id="deep" class="section">
+    <h2 class="section-title"><span class="icon">🧠</span> 深度学习</h2>
+    <p class="section-desc">基于神经网络的表示学习方法，驱动了现代 AI 的革命性进展</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>神经网络基础</h3>
+        <span class="tag">基础</span><span class="tag">反向传播</span><span class="tag">激活函数</span>
+        <p>感知机、激活函数（ReLU/Sigmoid/Tanh）、反向传播算法、梯度消失/爆炸</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1bx411M7Zx" target="_blank" rel="noopener">B站 · 3Blue1Brown 神经网络</a>
+          <a class="video-link youtube" href="https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi" target="_blank" rel="noopener">YouTube · 3B1B Neural Networks</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV1Y7411d7Ys" target="_blank" rel="noopener">实战 · PyTorch 手写神经网络</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>卷积神经网络 (CNN)</h3>
+        <span class="tag">CV</span><span class="tag">图像</span><span class="tag">经典架构</span>
+        <p>卷积层、池化层、全连接层；LeNet / AlexNet / VGG / ResNet 经典架构演进</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1ZA4y1975w" target="_blank" rel="noopener">B站 · CNN 大白话入门</a>
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1ZK411D7mF" target="_blank" rel="noopener">B站 · CNN 从入门到精通</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV14vB9YAEKW" target="_blank" rel="noopener">实战 · CNN 理论+代码</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>循环神经网络 (RNN/LSTM)</h3>
+        <span class="tag">NLP</span><span class="tag">序列</span><span class="tag">时序</span>
+        <p>RNN 原理与局限、LSTM/GRU 门控机制、序列建模与时间序列预测</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1z5411f7Bm" target="_blank" rel="noopener">B站 · 5分钟搞懂 RNN/LSTM</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV16nz1YeEJt" target="_blank" rel="noopener">实战 · LSTM 情感分析</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Transformer 与注意力机制</h3>
+        <span class="tag">前沿</span><span class="tag">NLP</span><span class="tag">大模型基础</span>
+        <p>Self-Attention、Multi-Head Attention、位置编码——BERT/GPT/LLM 的基石</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1J441137V6" target="_blank" rel="noopener">B站 · 李宏毅 Transformer</a>
+          <a class="video-link stanford" href="https://www.youtube.com/playlist?list=PLoROMvodv4rOSH4v6133s9LFPRHjEmbmJ" target="_blank" rel="noopener">Stanford · CS224N</a>
+          <a class="video-link practice" href="https://www.bilibili.com/video/BV18Peez7Em1" target="_blank" rel="noopener">实战 · PyTorch 实现 Transformer</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 项目实战 ========== -->
+  <section id="practice" class="section">
+    <h2 class="section-title"><span class="icon">💻</span> 项目实战</h2>
+    <p class="section-desc">理论与实践结合，通过真实项目巩固所学知识</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>房价预测（回归任务）</h3>
+        <span class="tag">回归</span><span class="tag">Kaggle</span><span class="tag">特征工程</span>
+        <p>李沐《动手学深度学习》经典案例——从数据预处理到 K 折交叉验证完整流程</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV14C411h7cN" target="_blank" rel="noopener">B站 · 李沐 Kaggle 房价预测</a>
+          <a class="video-link coursera" href="https://www.kaggle.com/c/house-prices-advanced-regression-techniques" target="_blank" rel="noopener">Kaggle · House Prices</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>手写数字识别（MNIST）</h3>
+        <span class="tag">CV</span><span class="tag">CNN</span><span class="tag">入门必做</span>
+        <p>使用 PyTorch 搭建 CNN 完成 MNIST 分类，深度学习"Hello World"</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1GV4y1j7Z2" target="_blank" rel="noopener">B站 · 3小时搞定 MNIST</a>
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1xzAFzqEyT" target="_blank" rel="noopener">B站 · PyTorch 从零实现 MNIST</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>泰坦尼克生存预测</h3>
+        <span class="tag">分类</span><span class="tag">特征工程</span><span class="tag">Kaggle</span>
+        <p>Kaggle 经典入门赛，完整的数据分析与特征工程实践，决策树/随机森林应用</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1Dsx4z3EnD" target="_blank" rel="noopener">B站 · 泰坦尼克保姆级教程</a>
+          <a class="video-link coursera" href="https://www.kaggle.com/competitions/titanic" target="_blank" rel="noopener">Kaggle · Titanic</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>情感分析（NLP）</h3>
+        <span class="tag">NLP</span><span class="tag">文本分类</span><span class="tag">LSTM</span>
+        <p>基于 LSTM 对电影评论/社交媒体文本进行情感分类，含完整数据预处理</p>
+        <div class="video-links">
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV16nz1YeEJt" target="_blank" rel="noopener">B站 · LSTM 情感分析实战</a>
+          <a class="video-link bilibili" href="https://www.bilibili.com/video/BV18Peez7Em1" target="_blank" rel="noopener">B站 · PyTorch RNN 情感分类</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 经典文献 ========== -->
+  <section id="literature" class="section">
+    <h2 class="section-title"><span class="icon">📚</span> 经典文献</h2>
+    <p class="section-desc">阅读经典教材与论文，从理论源头深入理解机器学习</p>
+
+    <!-- 中文文献 -->
+    <div class="sub-section">
+      <h3>🇨🇳 中文经典教材</h3>
+      <p class="sub-desc">深入浅出的中文机器学习教材，适合系统学习与理论奠基</p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>《机器学习》（西瓜书）</h3>
+          <span class="tag">教材</span><span class="tag">入门必读</span><span class="tag">周志华</span>
+          <p>周志华教授著，国内最经典的机器学习教材。涵盖线性模型、决策树、神经网络、SVM、贝叶斯分类器、集成学习、聚类、降维与度量学习等，语言凝练，逻辑清晰</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://book.douban.com/subject/26708119/" target="_blank" rel="noopener">豆瓣 · 西瓜书</a>
+            <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1Mh411e7VU" target="_blank" rel="noopener">B站 · 南瓜书配套推导</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>《统计学习方法》</h3>
+          <span class="tag">教材</span><span class="tag">算法推导</span><span class="tag">李航</span>
+          <p>李航博士著，以统计学习为视角系统介绍监督学习方法。每章一个算法，从原理到公式推导到算法步骤，附录含完整的拉格朗日对偶性、梯度下降等数学基础</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://book.douban.com/subject/33437381/" target="_blank" rel="noopener">豆瓣 · 统计学习方法（第2版）</a>
+            <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1aE411o7qd" target="_blank" rel="noopener">B站 · 白板推导系列</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>《动手学深度学习》</h3>
+          <span class="tag">教材</span><span class="tag">代码实践</span><span class="tag">李沐</span>
+          <p>李沐（AWS AI）等著，以动手实践为核心的深度学习教材。PyTorch 实现，从线性回归到 Transformer，配套 B站视频课程，理论与实践结合最佳的入门之选</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://d2l.ai/" target="_blank" rel="noopener">官网 · d2l.ai</a>
+            <a class="video-link bilibili" href="https://www.bilibili.com/video/BV1Xh411p7M9" target="_blank" rel="noopener">B站 · 李沐 动手学深度学习</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>《深度学习》(花书)</h3>
+          <span class="tag">教材</span><span class="tag">进阶</span><span class="tag">Ian Goodfellow</span>
+          <p>Goodfellow、Bengio、Courville 三位深度学习先驱合著，被誉为"深度学习圣经"。涵盖数学基础、现代深度网络、深度学习研究方法，适合有基础后深入阅读</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://book.douban.com/subject/27087503/" target="_blank" rel="noopener">豆瓣 · 深度学习（中文版）</a>
+            <a class="video-link paper" href="https://www.deeplearningbook.org/" target="_blank" rel="noopener">官网 · Deep Learning Book</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 英文文献 -->
+    <div class="sub-section">
+      <h3>🇺🇸 英文经典论文</h3>
+      <p class="sub-desc">机器学习发展史上里程碑式的经典论文，理解核心算法与思想的源头</p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Attention Is All You Need</h3>
+          <span class="tag">2017</span><span class="tag">Transformer</span><span class="tag">基石</span>
+          <p>Vaswani et al. (Google Brain)——提出 Transformer 架构，摒弃循环和卷积结构，完全基于注意力机制，成为 GPT/BERT 等大语言模型的基石</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">arXiv · 1706.03762</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>ImageNet Classification with Deep Convolutional Neural Networks (AlexNet)</h3>
+          <span class="tag">2012</span><span class="tag">CNN</span><span class="tag">里程碑</span>
+          <p>Krizhevsky, Sutskever, Hinton——在 ImageNet 竞赛中大幅刷新纪录，标志着深度学习革命的开始，开启了 CNN 在计算机视觉中的统治时代</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener">NeurIPS 2012 · AlexNet</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Deep Residual Learning for Image Recognition (ResNet)</h3>
+          <span class="tag">2016</span><span class="tag">ResNet</span><span class="tag">CV</span>
+          <p>He, Zhang, Ren, Sun (Microsoft Research)——提出残差学习框架，152层深度网络在 ImageNet 上夺冠，解决了深层网络训练退化问题</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">arXiv · 1512.03385</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Long Short-Term Memory (LSTM)</h3>
+          <span class="tag">1997</span><span class="tag">RNN</span><span class="tag">经典</span>
+          <p>Hochreiter & Schmidhuber——提出 LSTM 架构解决 RNN 长程依赖问题，引入遗忘门、输入门、输出门机制，影响了近二十年序列建模研究</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://direct.mit.edu/neco/article-abstract/9/8/1735/6109/Long-Short-Term-Memory" target="_blank" rel="noopener">Neural Computation · LSTM</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Random Forests</h3>
+          <span class="tag">2001</span><span class="tag">集成学习</span><span class="tag">经典</span>
+          <p>Leo Breiman——提出随机森林算法，将 Bagging 与随机特征选择相结合，至今仍是最强大的通用分类/回归算法之一</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://link.springer.com/article/10.1023/A:1010933404324" target="_blank" rel="noopener">Machine Learning · Random Forests</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Generative Adversarial Nets (GAN)</h3>
+          <span class="tag">2014</span><span class="tag">生成模型</span><span class="tag">创新</span>
+          <p>Goodfellow et al.——提出生成对抗网络框架，通过生成器与判别器的对抗训练生成逼真数据，Yann LeCun 称之为"过去十年机器学习最有趣的想法"</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener">arXiv · 1406.2661</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Support-Vector Networks (SVM)</h3>
+          <span class="tag">1995</span><span class="tag">SVM</span><span class="tag">经典</span>
+          <p>Cortes & Vapnik——提出支持向量网络（即 SVM），引入最大间隔超平面和核技巧，在深度学习兴起前统治机器学习领域近二十年</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://link.springer.com/article/10.1007/BF00994018" target="_blank" rel="noopener">Machine Learning · SVM</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>BERT: Pre-training of Deep Bidirectional Transformers</h3>
+          <span class="tag">2019</span><span class="tag">NLP</span><span class="tag">预训练</span>
+          <p>Devlin, Chang, Lee, Toutanova (Google)——提出 BERT 预训练模型，在11项 NLP 任务上刷新纪录，开启了预训练+微调的 NLP 新范式</p>
+          <div class="video-links">
+            <a class="video-link paper" href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener">arXiv · 1810.04805</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <p>资源整理自 Bilibili、YouTube、Coursera、Stanford Online、arXiv 等平台 | 仅供学习参考</p>
+  <p>B站视频链接已验证更新（2026.05） | <a href="#roadmap">回到顶部</a></p>
+</footer>
+
+</body>
+</html>
